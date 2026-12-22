@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# Clear the screen to start fresh
+clear
+
+# Optional ASCII banner (STELLAFETCH_ART, else default art path)
+art_file="${STELLAFETCH_ART:-$HOME/.config/neofetch/art/vaga.txt}"
+if [[ -f "$art_file" ]]; then
+  head -n 25 "$art_file"
+  echo ""
+fi
+
+# Fetch the specific system info
+echo -e "\e[1;31mOS\e[0m:     $(grep PRETTY_NAME /etc/os-release | cut -d '"' -f 2)"
+echo -e "\e[1;31mKernel\e[0m: $(uname -r)"
+echo -e "\e[1;31mCPU\e[0m:    $(grep -m 1 "model name" /proc/cpuinfo | cut -d ':' -f 2 | sed 's/^[ \t]*//')"
+echo -e "\e[1;31mMemory\e[0m: $(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
+echo -e "\e[1;31mDisk\e[0m:   $(df -h --output=used,size / | awk 'NR==2{print $1"/"$2}')"
