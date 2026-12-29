@@ -1,18 +1,34 @@
 #!/bin/bash
 
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+CONFIG_FILE="$HOME/.config/stellafetch/config"
+
+# Defaults
+ART_FILE="${STELLAFETCH_ART:-$HOME/.config/stellafetch/art/stella.txt}"
+[[ ! -f "$ART_FILE" ]] && ART_FILE="$SCRIPT_DIR/art/stella.txt"
+
+COLOR="\e[1;31m"
+SHOW_OS=1
+SHOW_KERNEL=1
+SHOW_CPU=1
+SHOW_MEM=1
+SHOW_DISK=1
+
+# Load user overrides if present
+[[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
+
 # Clear the screen to start fresh
 clear
 
-# Optional ASCII banner (STELLAFETCH_ART, else default art path)
-art_file="${STELLAFETCH_ART:-$HOME/.config/neofetch/art/vaga.txt}"
-if [[ -f "$art_file" ]]; then
-  head -n 25 "$art_file"
+# Optional ASCII banner
+if [[ -f "$ART_FILE" ]]; then
+  head -n 25 "$ART_FILE"
   echo ""
 fi
 
 # Fetch the specific system info
-echo -e "\e[1;31mOS\e[0m:     $(grep PRETTY_NAME /etc/os-release | cut -d '"' -f 2)"
-echo -e "\e[1;31mKernel\e[0m: $(uname -r)"
-echo -e "\e[1;31mCPU\e[0m:    $(grep -m 1 "model name" /proc/cpuinfo | cut -d ':' -f 2 | sed 's/^[ \t]*//')"
-echo -e "\e[1;31mMemory\e[0m: $(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
-echo -e "\e[1;31mDisk\e[0m:   $(df -h --output=used,size / | awk 'NR==2{print $1"/"$2}')"
+[[ "$SHOW_OS" -eq 1 ]]     && echo -e "${COLOR}OS\e[0m:     $(grep '^PRETTY_NAME=' /etc/os-release | cut -d '=' -f 2- | tr -d '"')"
+[[ "$SHOW_KERNEL" -eq 1 ]] && echo -e "${COLOR}Kernel\e[0m: $(uname -r)"
+[[ "$SHOW_CPU" -eq 1 ]]    && echo -e "${COLOR}CPU\e[0m:    $(grep -m 1 'model name' /proc/cpuinfo | cut -d ':' -f 2 | sed 's/^[ \t]*//')"
+[[ "$SHOW_MEM" -eq 1 ]]    && echo -e "${COLOR}Memory\e[0m: $(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
+[[ "$SHOW_DISK" -eq 1 ]]   && echo -e "${COLOR}Disk\e[0m:   $(df -h --output=used,size / | awk 'NR==2{print $1"/"$2}')"
