@@ -1,0 +1,62 @@
+#!/bin/bash
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+CONFIG_DIR="$HOME/.config/stellafetch"
+CONFIG_FILE="$CONFIG_DIR/config"
+mkdir -p "$CONFIG_DIR"
+
+echo "=== stellafetch configurator ==="
+
+# 1. Pick ASCII/Braille art from the repo's art/ folder or a custom path
+echo ""
+echo "Available art in $SCRIPT_DIR/art:"
+arts=("$SCRIPT_DIR/art"/*.txt)
+if [[ -e "${arts[0]}" ]]; then
+  for i in "${!arts[@]}"; do
+    echo "  $((i+1))) $(basename "${arts[$i]}")"
+  done
+  read -rp "Pick a number, or paste a custom file path [1]: " art_choice
+  if [[ "$art_choice" =~ ^[0-9]+$ ]] && (( art_choice >= 1 && art_choice <= ${#arts[@]} )); then
+    art="${arts[$((art_choice-1))]}"
+  elif [[ -n "$art_choice" ]]; then
+    art="$art_choice"
+  else
+    art="${arts[0]}"
+  fi
+else
+  read -rp "No .txt files found in art/. Paste custom art file path: " art
+fi
+
+# 2. Accent color
+echo ""
+echo "Pick accent color:"
+echo "  1) Red  2) Cyan  3) Green  4) Purple  5) White"
+read -rp "Choice [1]: " c
+case "$c" in
+  2) col='\e[1;36m' ;;
+  3) col='\e[1;32m' ;;
+  4) col='\e[1;35m' ;;
+  5) col='\e[1;37m' ;;
+  *) col='\e[1;31m' ;;
+esac
+
+# 3. Module toggles
+echo ""
+read -rp "Show OS? (1/0) [1]: " show_os; show_os="${show_os:-1}"
+read -rp "Show Kernel? (1/0) [1]: " show_kernel; show_kernel="${show_kernel:-1}"
+read -rp "Show CPU? (1/0) [1]: " show_cpu; show_cpu="${show_cpu:-1}"
+read -rp "Show Memory? (1/0) [1]: " show_mem; show_mem="${show_mem:-1}"
+read -rp "Show Disk? (1/0) [1]: " show_disk; show_disk="${show_disk:-1}"
+
+cat <<EOF > "$CONFIG_FILE"
+ART_FILE="$art"
+COLOR="$col"
+SHOW_OS=$show_os
+SHOW_KERNEL=$show_kernel
+SHOW_CPU=$show_cpu
+SHOW_MEM=$show_mem
+SHOW_DISK=$show_disk
+EOF
+
+echo ""
+echo "Saved to $CONFIG_FILE — run stellafetch to preview."
