@@ -1,106 +1,95 @@
 # stellafetch
 
-A minimal, pure-Bash system fetch tool built for **stella.OS**—fast, lightweight, and completely free of heavy dependencies or background bloat.
-
-Works out of the box on **Arch Linux**, **Debian/Ubuntu**, **ARM Linux**, and **Android (Termux)**.
-
----
+Minimal, pure-Bash system fetch tool for **stella.OS**—built for lean setups across Linux, ARM, and Android (Termux) without heavy dependencies or daemon bloat.
 
 ## Features
 
-- **Zero Bloat:** Pure Bash using standard coreutils (`awk`, `grep`, `uname`, `free`, `df`).
-- **Cross-Platform (v1.0.1+):** Native support for x86_64, ARM, and Android via Termux.
-- **Easy Configuration:** Includes `stella-config`, an interactive tool to pick your accent color, toggle info lines, and swap banners without editing config files by hand.
-- **Custom Art:** Supports custom ASCII or Braille art banners via `art/stella.txt` or your own `.txt` files.
+- **Zero heavy dependencies:** Runs on standard coreutils (`bash`, `awk`, `grep`, `uname`, `free`, `df`).
+- **Cross-platform:** Works on x86_64 Linux, ARM Linux, and Android via **Termux** (with automatic `getprop` CPU/OS and `$HOME` disk fallbacks).
+- **Custom banners:** Optional Braille/ASCII banner (`art/stella.txt`) with user and per-run overrides.
+- **Interactive configurator:** Built-in `stella-config` script to pick accent colors, banner path, and visible modules.
+- **Portable:** Run directly from the cloned folder or symlink into your `PATH`.
 
----
-
-## Installation
+## Install
 
 ### Arch Linux (AUR)
 
-If you use an AUR helper like `yay` or `paru`, install it with one command:
+> **Status:** Coming soon — new AUR account registrations are temporarily paused. Use the manual install below in the meantime.
+
+Once the package is live, you will be able to install it with your preferred AUR helper:
 
 ```bash
 yay -S stellafetch
 ```
-*(or `paru -S stellafetch`)*
 
-Once installed, you can run `stellafetch` and `stella-config` from anywhere in your terminal.
+### Linux (Any Distro / Manual)
 
----
+1. Clone the repository and make the scripts executable:
 
-### Any Linux Distro (From Source)
-
-1. **Clone the repository:**
    ```bash
-   git clone https://github.com/medhanshladha-eng/stellafetch.git
+   git clone [https://github.com/medhanshladha-eng/stellafetch.git](https://github.com/medhanshladha-eng/stellafetch.git)
    cd stellafetch
-   ```
-
-2. **Make the scripts executable:**
-   ```bash
    chmod +x stellafetch stella-config
    ```
 
-3. **(Optional) Make it available globally:**
+2. *(Optional)* Make `stellafetch` and `stella-config` available globally:
+
    ```bash
    mkdir -p ~/.local/bin
    ln -sf "$(pwd)/stellafetch" ~/.local/bin/stellafetch
    ln -sf "$(pwd)/stella-config" ~/.local/bin/stella-config
    ```
-   > **Tip for beginners:** If typing `stellafetch` says `command not found`, make sure `~/.local/bin` is in your `PATH` (add `export PATH="$HOME/.local/bin:$PATH"` to your `~/.bashrc` or `~/.zshrc`).
 
----
+   > **Beginner tip:** If running `stellafetch` says `command not found`, make sure `~/.local/bin` is in your `PATH` (or just run `./stellafetch` from inside the cloned folder).
 
 ### Android (Termux)
 
-1. Install `git` if you don't have it yet:
+1. Install Git and Bash if you haven't already:
+
    ```bash
-   pkg install git
+   pkg update && pkg install -y git bash
    ```
+
 2. Clone and run:
+
    ```bash
-   git clone https://github.com/medhanshladha-eng/stellafetch.git
+   git clone [https://github.com/medhanshladha-eng/stellafetch.git](https://github.com/medhanshladha-eng/stellafetch.git)
    cd stellafetch
    chmod +x stellafetch stella-config
    ./stellafetch
    ```
 
----
+   > **Note:** On older Termux installs, if `./stellafetch` gives a `bad interpreter` error, run `termux-fix-shebang stellafetch stella-config` once.
 
 ## Usage
 
-Run `stellafetch` to display your system info:
+Run the fetch script:
+
 ```bash
-stellafetch
-```
-*(If you didn't install globally, run `./stellafetch` inside the cloned folder.)*
-
-### Customize Your Setup
-
-Run the interactive configurator to change your accent color, pick a banner, or hide/show specific lines (OS, Kernel, CPU, Memory, Disk):
-```bash
-stella-config
-```
-Your preferences are automatically saved to `~/.config/stellafetch/config`.
-
-### Temporary Banner Override
-
-Want to test a different ASCII/Braille art file just once?
-```bash
-STELLAFETCH_ART=/path/to/your-art.txt stellafetch
+./stellafetch
 ```
 
----
+*(Or just `stellafetch` if you linked it into `~/.local/bin`.)*
 
-## Project Layout
+Configure colors, banner art, and displayed modules (saves to `~/.config/stellafetch/config`):
+
+```bash
+./stella-config
+```
+
+Override the banner for a single run (otherwise checks `~/.config/stellafetch/art/stella.txt`, then `art/stella.txt` inside the repo):
+
+```bash
+STELLAFETCH_ART=/path/to/art.txt ./stellafetch
+```
+
+## Layout
 
 ```text
 stellafetch/
-├── stellafetch       # Main fetch script
-├── stella-config     # Interactive configurator
+├── stellafetch
+├── stella-config
 ├── art/
-│   └── stella.txt    # Default ASCII/Braille banner
+│   └── stella.txt
 └── README.md
 ```
