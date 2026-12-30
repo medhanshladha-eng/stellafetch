@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 CONFIG_FILE="$HOME/.config/stellafetch/config"
@@ -17,18 +17,63 @@ SHOW_DISK=1
 # Load user overrides if present
 [[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
 
-# Clear the screen to start fresh
+# --- System Info Functions (Linux / ARM / Termux) ---
+
+get_os() {
+  if [[ -f /etc/os-release ]]; then
+    grep -m1 '^PRETTY_NAME=' /etc/os-release | cut -d= -f2- | tr -d '"'
+  elif [[ -n "$TERMUX_VERSION" ]] || [[ "$(uname -o 2>/dev/null)" == "Android" ]]; then
+    local ver
+    ver=$(getprop ro.build.version.release 2>/dev/null)
+    echo "Android ${ver:-Unknown} (Termux)"
+  else
+    uname -o 2>/dev/null || uname -s
+  fi
+}
+
+get_cpu() {
+  local cpu=""
+  if [[ -f /proc/cpuinfo ]]; then
+    cpu=$(grep -m1 -E '^(model name|Hardware|Processor)' /proc/cpuinfo | cut -d: -f2- | sed 's/^[ \t]*//')
+  fi
+  if [[ -z "$cpu" ]] && command -v getprop &>/dev/null; then
+    cpu=$(getprop ro.soc.model 2>/dev/null)
+    [[ -z "$cpu" ]] && cpu=$(getprop ro.board.platform 2>/dev/null)
+    [[ -z "$cpu" ]] && cpu=$(getprop ro.hardware 2>/dev/null)
+  fi
+  echo "${cpu:-$(uname -m)}"
+}
+
+get_mem() {
+  if command -v free &>/dev/null; then
+    free -h | awk '/^Mem:/ {print $3 "/" $2}'
+  else
+    echo "Unknown"
+  fi
+}
+
+get_disk() {
+  local target="/"
+  [[ -n "$TERMUX_VERSION" ]] && target="$HOME"
+
+  if df -h --output=used,size "$target" &>/dev/null; then
+    df -h --output=used,size "$target" | awk 'NR==2 {print $1 "/" $2}'
+  else
+    df -h "$target" 2>/dev/null | awk 'NR==2 {print $3 "/" $2}'
+  fi
+}
+
+# --- Render ---
+
 clear
 
-# Optional ASCII banner
 if [[ -f "$ART_FILE" ]]; then
   head -n 25 "$ART_FILE"
   echo ""
 fi
 
-# Fetch the specific system info
-[[ "$SHOW_OS" -eq 1 ]]     && echo -e "${COLOR}OS\e[0m:     $(grep '^PRETTY_NAME=' /etc/os-release | cut -d '=' -f 2- | tr -d '"')"
+[[ "$SHOW_OS" -eq 1 ]]     && echo -e "${COLOR}OS\e[0m:     $(get_os)"
 [[ "$SHOW_KERNEL" -eq 1 ]] && echo -e "${COLOR}Kernel\e[0m: $(uname -r)"
-[[ "$SHOW_CPU" -eq 1 ]]    && echo -e "${COLOR}CPU\e[0m:    $(grep -m 1 'model name' /proc/cpuinfo | cut -d ':' -f 2 | sed 's/^[ \t]*//')"
-[[ "$SHOW_MEM" -eq 1 ]]    && echo -e "${COLOR}Memory\e[0m: $(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
-[[ "$SHOW_DISK" -eq 1 ]]   && echo -e "${COLOR}Disk\e[0m:   $(df -h --output=used,size / | awk 'NR==2{print $1"/"$2}')"
+[[ "$SHOW_CPU" -eq 1 ]]    && echo -e "${COLOR}CPU\e[0m:    $(get_cpu)"
+[[ "$SHOW_MEM" -eq 1 ]]    && echo -e "${COLOR}Memory\e[0m: $(get_mem)"
+[[ "$SHOW_DISK" -eq 1 ]]   && echo -e "${COLOR}Disk\e[0m:   $(get_disk)"
