@@ -27,7 +27,7 @@ yay -S stellafetch
 1. Clone the repository and make the scripts executable:
 
    ```bash
-   git clone [https://github.com/medhanshladha-eng/stellafetch.git](https://github.com/medhanshladha-eng/stellafetch.git)
+   git clone https://github.com/medhanshladha-eng/stellafetch.git
    cd stellafetch
    chmod +x stellafetch stella-config
    ```
@@ -53,7 +53,7 @@ yay -S stellafetch
 2. Clone and run:
 
    ```bash
-   git clone [https://github.com/medhanshladha-eng/stellafetch.git](https://github.com/medhanshladha-eng/stellafetch.git)
+   git clone https://github.com/medhanshladha-eng/stellafetch.git
    cd stellafetch
    chmod +x stellafetch stella-config
    ./stellafetch
